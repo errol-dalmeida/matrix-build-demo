@@ -1,0 +1,64 @@
+name: Matrix Build with Artifacts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [14, 16, 18]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: matrix-4417f17
+        # This step must exist exactly with the identifier matrix-4417f17
+        run: |
+          echo "matrix id: matrix-4417f17"
+          echo "Running build for Node.js ${{ matrix.node-version }}"
+
+      - name: Install dependencies (no-op if none)
+        run: |
+          if [ -f package.json ]; then
+            npm ci
+          else
+            echo "No package.json — skipping npm install"
+          fi
+
+      - name: Run tests (simulated)
+        run: |
+          # Simulate a build/test; you can replace this with real commands
+          echo "Simulating tests for Node.js ${{ matrix.node-version }}"
+          echo "All tests passed for Node.js ${{ matrix.node-version }}" > test-output.txt
+          # Make sure artifact content is non-empty:
+          echo "Build artifact for Node.js ${{ matrix.node-version }}" > artifact.txt
+          echo "Variant: node-${{ matrix.node-version }}" >> artifact.txt
+          echo "Timestamp: $(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> artifact.txt
+
+      - name: Show artifact preview
+        run: |
+          echo "---- artifact.txt contents ----"
+          cat artifact.txt || true
+          echo "---- test-output.txt contents ----"
+          cat test-output.txt || true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-4417f17-v${{ matrix.node-version }}
+          path: artifact.txt
